@@ -616,6 +616,8 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
 </aside>
 <aside class="paper" id="paper" aria-label="البحث">
  <header><b id="paperT">البحث</b>
+  <button class="ico" id="pgPrev" aria-label="الصفحة السابقة" title="الصفحة السابقة" style="display:none"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+  <button class="ico" id="pgNext" aria-label="الصفحة التالية" title="الصفحة التالية" style="display:none"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
   <label class="chk small" style="min-height:36px"><input type="checkbox" id="paperSync" checked>يتبع الشرائح</label>
   <button class="btn" id="srcTr" style="display:none;min-height:36px;padding:4px 12px" aria-pressed="false">ترجمة للعربي</button>
   <a class="ico" id="paperNew" target="_blank" rel="noopener" aria-label="فتح في تبويب جديد" title="فتح في تبويب جديد"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></svg></a>
@@ -624,6 +626,7 @@ select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px s
  <div id="srcAr" style="display:none;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--card);font-size:15px;line-height:1.8;max-height:34%;overflow:auto"></div>
  <p id="paperNote" class="small" style="display:none;margin:0;padding:8px 12px;background:var(--warnsoft);color:var(--warn)">إذا ظهرت الصفحة فاضية أو برسالة رفض، فالموقع يمنع عرضه داخل صفحة ثانية. اضغطي ↗ لفتحه في تبويب.</p>
  <iframe id="paperF" title="ملف البحث"></iframe>
+ <div id="pgView" style="display:none;flex:1;overflow:auto;background:#525659;padding:12px"><img id="pgImg" alt="صفحة من البحث" style="width:100%;max-width:900px;margin:0 auto;display:block;background:#fff;border-radius:4px"><p class="small" style="color:#eee;text-align:center;margin:8px 0 0">صفحات السيرة الذاتية والشكر والفهرس غير منشورة في هذه النسخة.</p></div>
 </aside>
 <div class="menu" id="menu"><ol id="menuList"></ol></div>
 <div class="lb" id="lb"><div><img id="lbImg" alt=""><video id="lbVid" controls playsinline style="display:none;max-height:86vh;max-width:96vw;border-radius:10px;background:#000"></video><p id="lbCap"></p></div></div>
@@ -797,7 +800,7 @@ $('#notesBtn').addEventListener('click',e=>{const o=$('#notes').classList.toggle
 
 /* ---------- navigation ---------- */
 let cur=0;
-$('#menu').innerHTML='<h3>نسخة العرض (بدون ملاحظات المتحدثة ووضع المقدّمة) · 29 نوفمبر 11:35م · خلفية بيضاء · نسخة GitHub</h3><h3>العرض</h3><ol id="menuList"></ol><h3>شرائح احتياطية للأسئلة</h3><ol id="menuApp"></ol>';
+$('#menu').innerHTML='<h3>نسخة العرض (بدون ملاحظات المتحدثة ووضع المقدّمة) · 29 نوفمبر 11:35م · خلفية بيضاء · نسخة GitHub (صفحات البحث معروضة)</h3><h3>العرض</h3><ol id="menuList"></ol><h3>شرائح احتياطية للأسئلة</h3><ol id="menuApp"></ol>';
 const mi=(s,i)=>`<li><button data-go="${i}"><b>${s.dataset.app?'ملحق':i+1}</b>${s.dataset.t}</button></li>`;
 $('#menuList').innerHTML=slides.map((s,i)=>s.dataset.app?'':mi(s,i)).join('');$('#menuApp').innerHTML=slides.map((s,i)=>s.dataset.app?mi(s,i):'').join('');
 const go=i=>{i=clip(i,0,slides.length-1);slides[i].scrollIntoView({behavior:reduce?'auto':'smooth',inline:'start',block:'nearest'})};
@@ -828,7 +831,7 @@ $('#lb').addEventListener('click',e=>{if(e.target.id==='lbVid')return;$('#lb').c
 function pgToast(n){let t=document.getElementById('pgT');if(!t){t=document.createElement('div');t.id='pgT';t.setAttribute('role','status');t.style.cssText='position:fixed;top:60px;inset-inline-end:max(3vw,12px);max-width:340px;background:var(--bg);color:var(--ink);border:1px solid var(--red);border-radius:14px;padding:12px 14px;font-size:15px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.12)';document.body.appendChild(t)}
  t.innerHTML='<b>هذا الموضوع في صفحة '+n+' من البحث.</b>';t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',6000)}
 const PAPER='بحث_التخرج_النسخة_النهائية.pdf';
-const onClaude=/claude|anthropic/.test(location.hostname);const noPaper=true;
+const onClaude=/claude|anthropic/.test(location.hostname);const noPaper=false;const imgPaper=true;const PAGES=[1,13,14,15,16,17,18,19,20,21,22,23,24,25,26,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,70,71];
 const ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>';
 slides.forEach(sl=>{const p=sl.dataset.pg;if(!p)return;const first=parseInt(p,10);
  const el=document.createElement((onClaude||noPaper)?'button':'a');el.className='pg';el.innerHTML=ICO+'<span>البحث ص <span dir="ltr">'+p+'</span></span>';
@@ -860,7 +863,7 @@ const SRC_AR={
 function srcInfo(u){for(const k in SRC_AR)if(u.includes(k))return SRC_AR[k];return null}
 let paperPg=0,paperMode='paper',srcUrl='',srcTrOn=false;
 function paperFrame(u){const f=$('#paperF');f.src='about:blank';setTimeout(()=>{f.src=u},30);$('#paperNew').href=u}
-function paperUi(){const p=paperMode==='paper';$('#paperSync').parentElement.style.display=p?'':'none';$('#paperNote').style.display='none';$('#srcTr').style.display='none';$('#paperF').style.display=p?'':'none';
+function paperUi(){const p=paperMode==='paper';$('#paperSync').parentElement.style.display=p?'':'none';$('#paperNote').style.display='none';$('#srcTr').style.display='none';$('#paperF').style.display=(p&&!imgPaper)?'':'none';$('#pgView').style.display=(p&&imgPaper)?'block':'none';$('#pgPrev').style.display=(p&&imgPaper)?'':'none';$('#pgNext').style.display=(p&&imgPaper)?'':'none';
  const box=$('#srcAr');if(p){box.style.display='none';return}
  const inf=srcInfo(srcUrl)||['المصدر',''];const isPdf=/\.pdf($|\?)|doi\.org/.test(srcUrl);
  box.style.cssText='display:flex;flex-direction:column;gap:14px;padding:18px 20px;flex:1;overflow:auto;background:var(--bg);font-size:16px;line-height:1.85';
@@ -874,7 +877,10 @@ function sideWin(u){const W=Math.round((screen.availWidth||1280)/2),H=screen.ava
  if(!sw){try{window.open(u,'_blank')}catch(e){}}}
 const trUrl=u=>'https://translate.google.com/translate?sl=auto&tl=ar&hl=ar&u='+encodeURIComponent(u);
 
-function paperLoad(n){if(paperMode==='paper'&&n===paperPg)return;paperMode='paper';paperPg=n;paperUi();paperFrame(PAPER+'#page='+n);$('#paperT').textContent='البحث · صفحة '+n}
+function paperLoad(n){if(paperMode==='paper'&&n===paperPg)return;paperMode='paper';paperPg=n;paperUi();
+ if(imgPaper){if(!PAGES.includes(n)){n=PAGES.find(p=>p>=n)||PAGES[PAGES.length-1];paperPg=n}$('#paperF').style.display='none';$('#pgView').style.display='block';$('#pgPrev').style.display='';$('#pgNext').style.display='';const u='pages/p'+n+'.jpg';$('#pgImg').src=u;$('#pgView').scrollTop=0;$('#paperNew').href=u;$('#paperT').textContent='البحث · صفحة '+n;return}
+ paperFrame(PAPER+'#page='+n);$('#paperT').textContent='البحث · صفحة '+n}
+function pgStep(d){const i=PAGES.indexOf(paperPg);const j=Math.min(PAGES.length-1,Math.max(0,i+d));if(j!==i){const n=PAGES[j];paperPg=-1;paperLoad(n)}}
 function srcOpen(u,t){if(document.body.classList.contains('split')&&paperMode==='src'&&srcUrl===u){paperClose();return}
  paperMode='src';srcUrl=u;paperPg=0;$('#paperF').src='about:blank';$('#paperNew').href=u;paperUi();$('#paperT').textContent='المصدر: '+t;
  document.body.classList.add('split');requestAnimationFrame(()=>slides[cur].scrollIntoView({inline:'start',block:'nearest'}))}
@@ -882,7 +888,7 @@ document.addEventListener('click',e=>{const a=e.target.closest('a.src');if(!a||o
 function paperOpen(n){document.body.classList.add('split');paperLoad(n);requestAnimationFrame(()=>slides[cur].scrollIntoView({inline:'start',block:'nearest'}))}
 function paperClose(){document.body.classList.remove('split');requestAnimationFrame(()=>slides[cur].scrollIntoView({inline:'start',block:'nearest'}))}
 function paperToggle(n){if(document.body.classList.contains('split')&&n===paperPg)paperClose();else paperOpen(n)}
-$('#paperX').addEventListener('click',paperClose);
+$('#paperX').addEventListener('click',paperClose);$('#pgPrev').addEventListener('click',()=>pgStep(-1));$('#pgNext').addEventListener('click',()=>pgStep(1));
 /* ---------- helper (مساعد الشرح) ---------- */
 const HELP={
 'الغلاف':{s:'البحث يسأل: هل نقدر نخلي الذكاء الاصطناعي يفرز المتقدمين للوظائف بعدل ووضوح؟ والجواب نظام بنيته بنفسي يستخدم المنطق الضبابي.',e:'مثل حكم آلي في مباراة: يطبق نفس القانون على الفريقين، ويقول ليش احتسب الخطأ.'},
